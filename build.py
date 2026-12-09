@@ -157,6 +157,11 @@ def render(out_dir, out, *, title, eyebrow, body, description, source, kind="", 
     dest.write_text(text)
 
 
+def first_sentence(text):
+    m = re.match(r"^(.+?[.!?:])(\s|$)", text)
+    return m.group(1) if m else text
+
+
 def section_order(key, page):
     order = SITE["sections"].get(key, {}).get("order", [])
     stem = Path(page.src).stem
@@ -200,7 +205,7 @@ def main():
             continue
         cards = "\n".join(
             f'<a class="card" href="{p.url}"><h2>{p.title or html.escape(Path(p.src).stem)}</h2>'
-            f'<p>{html.escape(re.match(r"^(.+?[.!?:])(\s|$)", p.summary + " ").group(1))}</p></a>'
+            f'<p>{html.escape(first_sentence(p.summary))}</p></a>'
             for p in members
         )
         render(
