@@ -70,6 +70,21 @@ main.page {
 	padding-top: 3.5rem;
 	padding-bottom: 2rem;
 }
+article > h1,
+article > .eyebrow,
+.prose > h2,
+.prose > h3,
+.prose > h4 {
+	text-align: center;
+}
+@media (min-width: 600px) {
+	.prose p,
+	.prose li,
+	.prose blockquote {
+		text-align: justify;
+		hyphens: auto;
+	}
+}
 .eyebrow + .prose {
 	margin-top: 1rem;
 }
@@ -155,7 +170,7 @@ main.page {
 	width: min(100%, 22rem);
 	height: auto;
 	border-radius: var(--radius);
-	margin: 1.6rem 0;
+	margin: 1.6rem auto;
 }
 .prose hr {
 	margin: 2.5rem 0;
