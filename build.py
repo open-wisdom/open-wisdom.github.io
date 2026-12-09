@@ -98,8 +98,9 @@ class Page:
                 self.mark_terms(tokens, i)
 
         first = next((i for i, t in enumerate(tokens) if t.type == "paragraph_open"), None)
-        self.summary = plain(md.renderInline(tokens[first + 1].content)) if first is not None else ""
-        if first == 0 and len(self.summary) < 240:
+        texts = [plain(md.renderInline(tokens[i + 1].content)) for i, t in enumerate(tokens) if t.type == "paragraph_open"]
+        self.summary = next((t for t in texts if t.strip()), "")
+        if first == 0 and len(texts[0]) < 240:
             tokens[0].attrSet("class", "lede")
         self.body = md.renderer.render(tokens, md.options, {})
 
