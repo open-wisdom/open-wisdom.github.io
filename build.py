@@ -223,7 +223,7 @@ def main():
             out_dir, p.out,
             title=None if home else p.title or html.escape(Path(p.src).stem.replace("-", " ").capitalize()),
             eyebrow=SITE["home_eyebrow"] if home else None,
-            body=p.body, description=p.summary, source=p.src,
+            body=p.body, description=SITE["home_eyebrow"] if home else p.summary, source=p.src,
             kind="home" if home else "", phase=phase,
         )
 
