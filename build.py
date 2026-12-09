@@ -97,11 +97,8 @@ class Page:
             if t.type == "bullet_list_open":
                 self.mark_terms(tokens, i)
 
-        first = next((i for i, t in enumerate(tokens) if t.type == "paragraph_open"), None)
         texts = [plain(md.renderInline(tokens[i + 1].content)) for i, t in enumerate(tokens) if t.type == "paragraph_open"]
         self.summary = next((t for t in texts if t.strip()), "")
-        if first == 0 and len(texts[0]) < 240:
-            tokens[0].attrSet("class", "lede")
         self.body = md.renderer.render(tokens, md.options, {})
 
     def rewrite(self, ref, images, link):

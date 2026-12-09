@@ -101,12 +101,10 @@ article > .eyebrow,
 .prose > h4 {
 	text-align: center;
 }
-@media (min-width: 600px) {
-	.prose > p,
-	.prose blockquote {
-		text-align: justify;
-		hyphens: auto;
-	}
+.prose > p,
+.prose blockquote {
+	text-align: justify;
+	hyphens: auto;
 }
 .eyebrow + .prose {
 	margin-top: 1rem;
