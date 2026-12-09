@@ -209,7 +209,7 @@ def main():
         render(
             out_dir, p.out,
             title=None if home else p.title or html.escape(Path(p.src).stem.replace("-", " ").capitalize()),
-            eyebrow=SITE["home_eyebrow"] if home else sec.get("label"),
+            eyebrow=SITE["home_eyebrow"] if home else sec.get("label") if sec.get("eyebrow", True) else None,
             body=p.body, description=p.summary, source=p.src,
             kind="home" if home else "", phase=phase,
         )
@@ -226,7 +226,7 @@ def main():
         render(
             out_dir, f"{key}/index.html",
             title=html.escape(sec["label"]), eyebrow=None,
-            body=f'<p class="lede">{html.escape(sec.get("blurb", ""))}</p>\n<div class="cards">{cards}</div>',
+            body=(f'<p class="lede">{html.escape(sec["blurb"])}</p>\n' if sec.get("blurb") else "") + f'<div class="cards">{cards}</div>',
             description=sec.get("blurb", ""), source=None, phase=phase,
         )
 
