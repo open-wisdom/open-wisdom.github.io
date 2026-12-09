@@ -29,7 +29,6 @@ order = ["lunar-sprints"]
 
 [sections.sources]
 label = "Sources"
-blurb = "What we draw on."
 order = ["commons", "open"]
 
 # Sections of a seeds file the site leaves out (the nav covers them).
