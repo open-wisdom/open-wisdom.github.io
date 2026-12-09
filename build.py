@@ -240,6 +240,9 @@ def main():
     for src, dest in images.items():
         target = out_dir / dest
         target.parent.mkdir(parents=True, exist_ok=True)
+        if dest.lower().endswith(".gif"):
+            shutil.copyfile(seeds / src, target)
+            continue
         with Image.open(seeds / src) as im:
             im.thumbnail((1200, 1200))
             if dest.lower().endswith(".jpg"):
