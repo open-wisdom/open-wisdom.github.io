@@ -148,9 +148,7 @@ def render(out_dir, out, *, title, eyebrow, body, description, source, kind="", 
         header += f'<p class="eyebrow settle">{html.escape(eyebrow)}</p>\n'
     if title:
         header += f'<h1 class="settle d1">{title}</h1>'
-    source_html = ""
-    if source:
-        source_html = f' <a class="link" href="{SITE["seeds_repo"]}/blob/main/{source}">{html.escape(SITE["source_link"])}</a>.'
+    source_href = f'{SITE["seeds_repo"]}/blob/main/{source}' if source else SITE["seeds_repo"]
     values = {
         "page_title": html.escape(page_title),
         "description": html.escape(description[:200], quote=True),
@@ -161,10 +159,9 @@ def render(out_dir, out, *, title, eyebrow, body, description, source, kind="", 
         "body": body,
         "phase": phase,
         "support": html.escape(SITE["support"]),
-        "support_link": html.escape(SITE["support_link"]),
         "substack": SITE["substack"],
-        "source": html.escape(SITE["source"]) if source else "",
-        "source_html": source_html,
+        "source": html.escape(SITE["source"]),
+        "source_href": source_href,
     }
     text = re.sub(r"\{(\w+)\}", lambda m: values[m.group(1)] if m.group(1) in values else m.group(0), TEMPLATE)
     dest = out_dir / out
