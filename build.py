@@ -141,12 +141,14 @@ def nav_html(current):
 
 
 def render(out_dir, out, *, title, eyebrow, body, description, source, kind="", phase):
-    """The wordmark names the site, so pages never repeat it in eyebrow or title."""
+    """The wordmark names the site and the nav marks the section, so pages repeat neither."""
     page_title = f'{plain(title)} · {SITE["title"]}' if title else SITE["title"]
     header = ""
     if eyebrow:
         header += f'<p class="eyebrow settle">{html.escape(eyebrow)}</p>\n'
-    if title:
+    url = "/" + re.sub(r"(^|/)index\.html$", r"\1", out)
+    in_nav = any(i["href"] == url and i["label"].lower() == plain(title or "").lower() for i in SITE["nav"])
+    if title and not in_nav:
         header += f'<h1 class="settle d1">{title}</h1>'
     source_href = f'{SITE["seeds_repo"]}/blob/main/{source}' if source else SITE["seeds_repo"]
     values = {
@@ -206,7 +208,7 @@ def main():
         render(
             out_dir, p.out,
             title=None if home else p.title or html.escape(Path(p.src).stem.replace("-", " ").capitalize()),
-            eyebrow=SITE["home_eyebrow"] if home else sec.get("label") if sec.get("eyebrow", True) else None,
+            eyebrow=SITE["home_eyebrow"] if home else None,
             body=p.body, description=p.summary, source=p.src,
             kind="home" if home else "", phase=phase,
         )

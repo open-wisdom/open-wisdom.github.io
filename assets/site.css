@@ -179,6 +179,7 @@ main.page {
 }
 
 .site-foot {
+	text-align: center;
 	padding-top: 0;
 	padding-bottom: 4rem;
 }

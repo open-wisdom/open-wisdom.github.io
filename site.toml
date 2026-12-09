@@ -24,7 +24,6 @@ order = ["agreements", "rituals", "stewardship", "ai"]
 
 [sections.cycles]
 label = "Cycles"
-eyebrow = false
 blurb = "How we gather and create with the moon."
 order = ["lunar-sprints"]
 
