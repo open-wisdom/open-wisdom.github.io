@@ -58,13 +58,27 @@ def plain(inline_html):
     return html.unescape(re.sub(r"<[^>]+>", "", inline_html)).strip()
 
 
+def drop_sections(tokens, names):
+    """Leave out the sections whose heading is in names, up to the next heading at the same level or above."""
+    out, skip = [], None
+    for i, t in enumerate(tokens):
+        if t.type == "heading_open":
+            if skip and t.tag <= skip:
+                skip = None
+            if not skip and tokens[i + 1].content.strip() in names:
+                skip = t.tag
+        if not skip:
+            out.append(t)
+    return out
+
+
 class Page:
     def __init__(self, seeds, src, images):
         self.src = src
         self.out = out_path(src)
         self.url = url_for(self.out)
         self.section = src.split("/")[0] if "/" in src else ""
-        tokens = md.parse(strip_footer((seeds / src).read_text()))
+        tokens = drop_sections(md.parse(strip_footer((seeds / src).read_text())), SITE.get("hide", {}).get(src, []))
 
         self.title = None
         if tokens and tokens[0].type == "heading_open" and tokens[0].tag == "h1":

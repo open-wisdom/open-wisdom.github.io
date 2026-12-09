@@ -31,3 +31,7 @@ order = ["lunar-sprints"]
 label = "Sources"
 blurb = "What we draw on."
 order = ["commons", "open"]
+
+# Sections of a seeds file the site leaves out (the nav covers them).
+[hide]
+"README.md" = ["Explore"]
