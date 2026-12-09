@@ -116,10 +116,13 @@ article > .eyebrow,
 }
 .prose h4 {
 	margin: 1.8rem 0 0;
-	font: 600 0.66rem/1.3 var(--sans);
-	letter-spacing: 0.17em;
+}
+.eyebrow,
+.prose h4 {
+	font: 400 0.95rem/1.3 'Josefin Sans Variable', var(--sans);
+	letter-spacing: 0.12em;
 	text-transform: uppercase;
-	color: var(--muted);
+	color: var(--soft);
 }
 .prose h2 + *,
 .prose h3 + *,
