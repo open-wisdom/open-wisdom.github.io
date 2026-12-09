@@ -1,0 +1,39 @@
+# Every word the site adds around the seeds lives here.
+# The seeds themselves live in github.com/open-wisdom/seeds.
+
+title = "Open Wisdom"
+home_eyebrow = "A wisdom commons"
+seeds_repo = "https://github.com/open-wisdom/seeds"
+substack = "https://openwisdom.substack.com"
+support = "Follow the project and support it on"
+support_link = "Substack"
+source = "This page grows in the open."
+source_link = "Read its source and history"
+not_found_title = "Not yet planted"
+not_found_text = "Nothing grows at this address yet."
+not_found_link = "Return home"
+
+nav = [
+  { label = "Lunar Sprints", href = "/cycles/lunar-sprints.html", match = "cycles/" },
+  { label = "Ground", href = "/ground/", match = "ground/" },
+  { label = "Sources", href = "/sources/", match = "sources/" },
+  { label = "About", href = "/about.html", match = "about" },
+]
+
+[sections.""]
+label = "Open Wisdom"
+
+[sections.ground]
+label = "Ground"
+blurb = "How we are together."
+order = ["agreements", "rituals", "stewardship", "ai"]
+
+[sections.cycles]
+label = "Cycles"
+blurb = "How we gather and create with the moon."
+order = ["lunar-sprints"]
+
+[sections.sources]
+label = "Sources"
+blurb = "What we draw on."
+order = ["commons", "open"]

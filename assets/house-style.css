@@ -1,0 +1,500 @@
+/*
+ * Grounds follow the person's system light/dark setting. Only set
+ * data-ground="night" | "paper" on <html> when they explicitly choose one.
+ *
+ * njjc house style. Started from the Planetary Dharma Study site
+ * (~/Documents/dev/PlanetaryDharma/app/src/app.css); refine here over time.
+ *
+ * Two grounds: "night" (warm charcoal, default) and "paper" (warm parchment).
+ * The interface is monochrome; colour comes from a small set of mineral
+ * pigments and is used only to mean something.
+ * Type: Cormorant for prose and titles (the human voice); a quiet system
+ * sans for labels, data and controls (the machine voice).
+ *
+ * Fonts: the page must load Cormorant itself. In a standalone page:
+ *   <link rel="stylesheet" href="https://fonts.bunny.net/css?family=cormorant:300,400,500,600,300i,400i,500i">
+ * (Bunny Fonts: a privacy-respecting mirror of Google Fonts.) In a project,
+ * prefer self-hosting: npm i @fontsource-variable/cormorant.
+ */
+
+:root {
+	--serif: 'Cormorant Variable', 'Cormorant', 'Cormorant Garamond', Garamond, Georgia, serif;
+	--sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+	--mono: ui-monospace, 'JetBrains Mono', SFMono-Regular, Menlo, monospace;
+
+	/* pigments (night ground) */
+	--vermilion: #d9643a;
+	--malachite: #6fae90;
+	--azurite: #5b93c4;
+	--gold: #cfa958;
+	--lotus: #d58a9c;
+	--orchid: #9d8fc0;
+	--ash: #8d877c;
+
+	/* meaning */
+	--ok: var(--malachite);
+	--warn: var(--gold);
+	--bad: var(--vermilion);
+	--info: var(--azurite);
+
+	--radius: 3px;
+	--measure: 38rem;
+}
+
+:root,
+[data-ground='night'] {
+	--bg: #2f2e2c;
+	--bg-deep: #1d1c1b;
+	--surface: #383735;
+	--raise: #42403d;
+	--fg: #f3efe7;
+	--soft: #d6d0c5;
+	--muted: #a39d92;
+	--line: #4b4945;
+	--accent: var(--gold);
+	--mark: rgba(207, 169, 88, 0.28);
+	color-scheme: dark;
+}
+
+[data-ground='paper'] {
+	--bg: #f3ecdf;
+	--bg-deep: #e9e0cf;
+	--surface: #faf6ee;
+	--raise: #fffdf8;
+	--fg: #2a2622;
+	--soft: #453f38;
+	--muted: #7d7467;
+	--line: #d9cfbc;
+	--accent: #8a6417;
+	--mark: rgba(161, 122, 34, 0.22);
+	/* pigments darkened to read on paper */
+	--vermilion: #b9461f;
+	--malachite: #3f7d62;
+	--azurite: #2f6695;
+	--gold: #a17a22;
+	--lotus: #b05a70;
+	--orchid: #6d5d98;
+	color-scheme: light;
+}
+
+/* Follow the system unless the page sets data-ground explicitly. */
+@media (prefers-color-scheme: light) {
+	:root:not([data-ground]) {
+		--bg: #f3ecdf;
+		--bg-deep: #e9e0cf;
+		--surface: #faf6ee;
+		--raise: #fffdf8;
+		--fg: #2a2622;
+		--soft: #453f38;
+		--muted: #7d7467;
+		--line: #d9cfbc;
+		--accent: #8a6417;
+		--mark: rgba(161, 122, 34, 0.22);
+		--vermilion: #b9461f;
+		--malachite: #3f7d62;
+		--azurite: #2f6695;
+		--gold: #a17a22;
+		--lotus: #b05a70;
+		--orchid: #6d5d98;
+		color-scheme: light;
+	}
+}
+
+/* base */
+* {
+	box-sizing: border-box;
+}
+html {
+	font-size: 17px;
+	background: var(--bg);
+	-webkit-text-size-adjust: 100%;
+}
+body {
+	margin: 0;
+	min-height: 100vh;
+	background: var(--bg);
+	color: var(--fg);
+	font: 500 1.2rem/1.5 var(--serif);
+	font-feature-settings: 'kern', 'liga', 'onum';
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+	transition:
+		background-color 0.5s ease,
+		color 0.5s ease;
+}
+a {
+	color: inherit;
+	text-decoration: none;
+}
+a:hover {
+	color: var(--accent);
+}
+p {
+	margin: 0 0 0.9em;
+}
+h1,
+h2,
+h3 {
+	font-family: var(--serif);
+	font-weight: 400;
+	line-height: 1.12;
+	margin: 0;
+	letter-spacing: -0.005em;
+}
+h1 {
+	font-size: clamp(2.2rem, 5vw, 3.6rem);
+	font-weight: 300;
+}
+h2 {
+	font-size: 1.75rem;
+}
+h3 {
+	font-size: 1.3rem;
+	font-weight: 500;
+}
+hr {
+	border: 0;
+	border-top: 1px solid var(--line);
+	margin: 2.5rem 0;
+}
+::selection {
+	background: var(--mark);
+}
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+code,
+pre {
+	font-family: var(--mono);
+	font-size: 0.78rem;
+}
+code {
+	background: var(--bg-deep);
+	padding: 2px 6px;
+	border-radius: var(--radius);
+}
+pre {
+	background: var(--bg-deep);
+	padding: 1rem 1.2rem;
+	border-radius: var(--radius);
+	overflow-x: auto;
+	line-height: 1.5;
+}
+pre code {
+	background: none;
+	padding: 0;
+}
+
+/* layout */
+.page {
+	max-width: 1180px;
+	margin: 0 auto;
+	padding: 2.2rem 1.4rem 6rem;
+}
+.page.narrow {
+	max-width: 820px;
+}
+.measure {
+	max-width: var(--measure);
+}
+.row {
+	display: flex;
+	gap: 0.6rem;
+	flex-wrap: wrap;
+	align-items: center;
+}
+.spread {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 1rem;
+	flex-wrap: wrap;
+}
+.grid {
+	display: grid;
+	gap: 1.2rem;
+	grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+section + section {
+	margin-top: 4rem;
+}
+
+/* rhythm: an eyebrow sits just above its heading; a lede breathes below it */
+.eyebrow + h1,
+.eyebrow + h2,
+.eyebrow + h3 {
+	margin-top: 0.55rem;
+}
+h1 + * {
+	margin-top: 1.4rem;
+}
+h2 + *,
+h3 + * {
+	margin-top: 1.2rem;
+}
+.stack {
+	display: grid;
+	gap: 1.4rem;
+}
+.stack.tight {
+	gap: 0.6rem;
+}
+header + * {
+	margin-top: 1rem;
+}
+
+/* voices: labels and machine-made text are sans; prose is serif */
+.eyebrow {
+	font: 600 0.66rem/1.3 var(--sans);
+	letter-spacing: 0.17em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+.meta {
+	font: 400 0.76rem/1.45 var(--sans);
+	color: var(--muted);
+	letter-spacing: 0.01em;
+}
+.reading {
+	font: 400 0.84rem/1.55 var(--sans);
+	color: var(--soft);
+}
+.lede {
+	font-size: 1.45rem;
+	line-height: 1.42;
+	font-weight: 400;
+	color: var(--soft);
+}
+.dim {
+	color: var(--muted);
+}
+.num {
+	font-family: var(--sans);
+	font-variant-numeric: tabular-nums;
+}
+.ornament {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	color: var(--muted);
+	margin: 3rem 0 1.6rem;
+}
+.ornament::before,
+.ornament::after {
+	content: '';
+	flex: 1;
+	height: 1px;
+	background: var(--line);
+}
+
+/* surfaces */
+.card {
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: 1.2rem 1.3rem;
+}
+a.card {
+	display: block;
+	transition:
+		border-color 0.2s,
+		background-color 0.2s;
+}
+a.card:hover {
+	color: inherit;
+	border-color: var(--muted);
+	background: var(--raise);
+}
+.stat .value {
+	font: 300 2.4rem/1 var(--serif);
+	font-feature-settings: 'lnum';
+}
+
+/* controls */
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+button {
+	cursor: pointer;
+}
+.btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+	font: 600 0.7rem/1 var(--sans);
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	padding: 0.85em 1.3em;
+	border: 1px solid var(--fg);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--fg);
+	transition: all 0.2s;
+}
+.btn:hover {
+	background: var(--fg);
+	color: var(--bg);
+}
+.btn.solid {
+	background: var(--fg);
+	color: var(--bg);
+}
+.btn.solid:hover {
+	background: transparent;
+	color: var(--fg);
+}
+.btn.quiet {
+	border-color: var(--line);
+	color: var(--muted);
+}
+.btn.quiet:hover {
+	background: transparent;
+	color: var(--fg);
+	border-color: var(--muted);
+}
+input,
+select,
+textarea {
+	background: transparent;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: 0.7em 0.85em;
+	font: 400 0.9rem var(--sans);
+	min-width: 0;
+	background: color-mix(in srgb, var(--bg-deep) 60%, transparent);
+}
+label {
+	display: grid;
+	gap: 0.45rem;
+}
+input:focus,
+select:focus,
+textarea:focus {
+	outline: none;
+	border-color: var(--muted);
+}
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
+	font: 500 0.7rem/1 var(--sans);
+	letter-spacing: 0.03em;
+	padding: 0.5em 0.85em;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	color: var(--soft);
+	background: transparent;
+	white-space: nowrap;
+}
+.chip.on {
+	background: var(--fg);
+	color: var(--bg);
+	border-color: var(--fg);
+}
+.chip .dot {
+	width: 0.55em;
+	height: 0.55em;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+/* tables */
+table {
+	width: 100%;
+	border-collapse: collapse;
+	font: 400 0.8rem/1.4 var(--sans);
+	font-variant-numeric: tabular-nums;
+}
+th {
+	text-align: left;
+	font: 600 0.62rem var(--sans);
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+td,
+th {
+	padding: 0.65rem 0.6rem;
+	border-bottom: 1px solid var(--line);
+	vertical-align: top;
+}
+td.title {
+	font: 500 1.08rem/1.25 var(--serif);
+}
+mark {
+	background: var(--mark);
+	color: inherit;
+	border-radius: 2px;
+	padding: 0 2px;
+}
+
+/* lamplight: a soft glow at the top of the page, as if lit by a lamp,
+   fading into the ground so long pages end cleanly */
+.lamplight {
+	background:
+		radial-gradient(ellipse 110% 46rem at 50% 6rem, var(--surface) 0%, transparent 72%) no-repeat,
+		var(--bg);
+}
+
+/* threshold: a centred entrance (sign-in, landing, empty state) on lamplight */
+.threshold {
+	min-height: 100vh;
+	display: grid;
+	place-items: center;
+	padding: 1.5rem;
+	background: radial-gradient(ellipse at 50% 40%, var(--surface) 0%, var(--bg-deep) 75%);
+}
+.door {
+	width: min(24rem, 100%);
+	text-align: center;
+	display: grid;
+	gap: 1.4rem;
+}
+.door h1 {
+	font-size: clamp(2.6rem, 8vw, 3.6rem);
+	font-weight: 300;
+	margin: 0;
+}
+.door form {
+	display: grid;
+	gap: 1.1rem;
+	margin-top: 1rem;
+	text-align: left;
+}
+.door .btn {
+	justify-content: center;
+	margin-top: 0.5rem;
+}
+.door .meta a,
+.link {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* entrance: content settles in, once */
+@media (prefers-reduced-motion: no-preference) {
+	.settle {
+		animation: settle 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	}
+	.settle.d1 { animation-delay: 0.12s; }
+	.settle.d2 { animation-delay: 0.24s; }
+	.settle.d3 { animation-delay: 0.36s; }
+	.settle.d4 { animation-delay: 0.5s; }
+	@keyframes settle {
+		from { opacity: 0; transform: translateY(10px); }
+		to { opacity: 1; transform: none; }
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Build the Open Wisdom site from the seeds repository.
+
+    python3 build.py --seeds ../seeds --out _site
+
+Words live in the seeds (pages) and site.toml (everything around them).
+"""
+import argparse
+import calendar
+import html
+import posixpath
+import re
+import shutil
+import time
+import tomllib
+from pathlib import Path
+
+from markdown_it import MarkdownIt
+from PIL import Image
+
+HERE = Path(__file__).parent
+SITE = tomllib.loads((HERE / "site.toml").read_text())
+TEMPLATE = (HERE / "template.html").read_text()
+md = MarkdownIt("commonmark")
+
+
+def moon_phase():
+    synodic = 29.530588853
+    known_new = calendar.timegm((2000, 1, 6, 18, 14, 0)) / 86400
+    age = (time.time() / 86400 - known_new) % synodic
+    return f"{min(28, int(age / synodic * 28) + 1):02d}"
+
+
+def out_path(src):
+    return "index.html" if src == "README.md" else src[:-3] + ".html"
+
+
+def url_for(out):
+    if out == "index.html":
+        return "/"
+    return "/" + (out[: -len("index.html")] if out.endswith("/index.html") else out)
+
+
+def strip_footer(text):
+    """Drop the trailing `---` + nav-links line; the site nav replaces it."""
+    lines = text.rstrip().split("\n")
+    if lines and lines[-1].startswith("[Home]"):
+        lines.pop()
+        while lines and not lines[-1].strip():
+            lines.pop()
+        if lines and lines[-1].strip() == "---":
+            lines.pop()
+    return "\n".join(lines) + "\n"
+
+
+def plain(inline_html):
+    return html.unescape(re.sub(r"<[^>]+>", "", inline_html)).strip()
+
+
+class Page:
+    def __init__(self, seeds, src, images):
+        self.src = src
+        self.out = out_path(src)
+        self.url = url_for(self.out)
+        self.section = src.split("/")[0] if "/" in src else ""
+        tokens = md.parse(strip_footer((seeds / src).read_text()))
+
+        self.title = None
+        if tokens and tokens[0].type == "heading_open" and tokens[0].tag == "h1":
+            self.title = md.renderInline(tokens[1].content).strip()
+            tokens = tokens[3:]
+
+        for i, t in enumerate(tokens):
+            if t.type in ("heading_open", "heading_close"):
+                t.tag = "h%d" % min(int(t.tag[1]) + 1, 4)
+            if t.type == "inline":
+                for c in t.children or []:
+                    if c.type == "link_open":
+                        c.attrSet("href", self.rewrite(c.attrGet("href"), images, link=True))
+                    if c.type == "image":
+                        c.attrSet("src", self.rewrite(c.attrGet("src"), images, link=False))
+            if t.type == "bullet_list_open":
+                self.mark_terms(tokens, i)
+
+        first = next((i for i, t in enumerate(tokens) if t.type == "paragraph_open"), None)
+        self.summary = plain(md.renderInline(tokens[first + 1].content)) if first is not None else ""
+        if first == 0 and len(self.summary) < 240:
+            tokens[0].attrSet("class", "lede")
+        self.body = md.renderer.render(tokens, md.options, {})
+
+    def rewrite(self, ref, images, link):
+        if re.match(r"^[a-z]+:|^#", ref):
+            return ref
+        path, _, frag = ref.partition("#")
+        target = path[1:] if path.startswith("/") else posixpath.normpath(posixpath.join(posixpath.dirname(self.src), path))
+        if link and target.endswith(".md"):
+            new = url_for(out_path(target))
+        elif not link:
+            new = "/" + images.setdefault(target, re.sub(r"\.png$", ".jpg", target, flags=re.I))
+        else:
+            new = "/" + target
+        return new + ("#" + frag if frag else "")
+
+    @staticmethod
+    def mark_terms(tokens, start):
+        """A list whose items all open with bold reads as terms: `**Sacred**: ...`."""
+        level, items, i = tokens[start].level, [], start + 1
+        while tokens[i].type != "bullet_list_close" or tokens[i].level != level:
+            if tokens[i].type == "inline" and tokens[i].level == level + 3:
+                items.append(tokens[i])
+            i += 1
+        def opens_bold(t):
+            first = next((c for c in t.children or [] if not (c.type == "text" and not c.content)), None)
+            return first is not None and first.type == "strong_open"
+
+        if items and all(opens_bold(t) for t in items):
+            tokens[start].attrSet("class", "terms")
+            for t in items:
+                after = next((j for j, c in enumerate(t.children) if c.type == "strong_close"), None)
+                if after is not None and after + 1 < len(t.children) and t.children[after + 1].type == "text":
+                    t.children[after + 1].content = re.sub(r"^:\s*", "", t.children[after + 1].content)
+
+
+def nav_html(current):
+    links = []
+    for item in SITE["nav"]:
+        cur = ' aria-current="page"' if current.startswith(item["match"]) else ""
+        links.append(f'<a href="{item["href"]}"{cur}>{html.escape(item["label"])}</a>')
+    return "".join(links)
+
+
+def render(out_dir, out, *, title, eyebrow, body, description, source, kind="", phase):
+    title_text = plain(title)
+    page_title = SITE["title"] if title_text == SITE["title"] else f'{title_text} · {SITE["title"]}'
+    source_html = ""
+    if source:
+        source_html = f' <a class="link" href="{SITE["seeds_repo"]}/blob/main/{source}">{html.escape(SITE["source_link"])}</a>.'
+    values = {
+        "page_title": html.escape(page_title),
+        "description": html.escape(description[:200], quote=True),
+        "site_title": html.escape(SITE["title"]),
+        "nav": nav_html(out),
+        "eyebrow": html.escape(eyebrow),
+        "title": title,
+        "kind": kind,
+        "body": body,
+        "phase": phase,
+        "support": html.escape(SITE["support"]),
+        "support_link": html.escape(SITE["support_link"]),
+        "substack": SITE["substack"],
+        "source": html.escape(SITE["source"]) if source else "",
+        "source_html": source_html,
+    }
+    text = re.sub(r"\{(\w+)\}", lambda m: values[m.group(1)] if m.group(1) in values else m.group(0), TEMPLATE)
+    dest = out_dir / out
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(text)
+
+
+def section_order(key, page):
+    order = SITE["sections"].get(key, {}).get("order", [])
+    stem = Path(page.src).stem
+    return (order.index(stem) if stem in order else len(order), stem)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seeds", default="../seeds")
+    ap.add_argument("--out", default="_site")
+    args = ap.parse_args()
+    seeds, out_dir = Path(args.seeds), Path(args.out)
+
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    shutil.copytree(HERE / "assets", out_dir / "assets")
+    phase = moon_phase()
+
+    sources = sorted(
+        p.relative_to(seeds).as_posix()
+        for p in seeds.rglob("*.md")
+        if not any(part.startswith(".") for part in p.relative_to(seeds).parts) and p.name != "AGENTS.md"
+    )
+    images = {}
+    pages = [Page(seeds, s, images) for s in sources]
+
+    for p in pages:
+        sec = SITE["sections"].get(p.section, {"label": p.section.title()})
+        home = p.src == "README.md"
+        render(
+            out_dir, p.out,
+            title=p.title or (html.escape(SITE["title"]) if home else html.escape(Path(p.src).stem.replace("-", " ").title())),
+            eyebrow=SITE["home_eyebrow"] if home else sec["label"],
+            body=p.body, description=p.summary, source=p.src,
+            kind="home" if home else "", phase=phase,
+        )
+
+    for key, sec in SITE["sections"].items():
+        members = sorted((p for p in pages if p.section == key and key), key=lambda p: section_order(key, p))
+        if not members:
+            continue
+        cards = "\n".join(
+            f'<a class="card" href="{p.url}"><h2>{p.title or html.escape(Path(p.src).stem)}</h2>'
+            f'<p>{html.escape(re.match(r"^(.+?[.!?:])(\s|$)", p.summary + " ").group(1))}</p></a>'
+            for p in members
+        )
+        render(
+            out_dir, f"{key}/index.html",
+            title=html.escape(sec["label"]), eyebrow=SITE["title"],
+            body=f'<p class="lede">{html.escape(sec.get("blurb", ""))}</p>\n<div class="cards">{cards}</div>',
+            description=sec.get("blurb", ""), source=None, phase=phase,
+        )
+
+    render(
+        out_dir, "404.html",
+        title=html.escape(SITE["not_found_title"]), eyebrow=SITE["title"],
+        body=f'<p class="lede">{html.escape(SITE["not_found_text"])}</p><p><a href="/">{html.escape(SITE["not_found_link"])}</a></p>',
+        description=SITE["not_found_text"], source=None, phase=phase,
+    )
+
+    for src, dest in images.items():
+        target = out_dir / dest
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with Image.open(seeds / src) as im:
+            im.thumbnail((1200, 1200))
+            if dest.lower().endswith(".jpg"):
+                im.convert("RGB").save(target, quality=85, optimize=True, progressive=True)
+            else:
+                im.save(target)
+
+    print(f"{len(pages)} pages, {len(images)} images, moon {phase} -> {out_dir}")
+
+
+if __name__ == "__main__":
+    main()
