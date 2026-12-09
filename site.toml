@@ -12,9 +12,9 @@ not_found_text = "Nothing grows at this address yet."
 not_found_link = "Return home"
 
 nav = [
-  { label = "Lunar Sprints", href = "/cycles/lunar-sprints.html", match = "cycles/" },
   { label = "Ground", href = "/ground/", match = "ground/" },
   { label = "Sources", href = "/sources/", match = "sources/" },
+  { label = "Lunar Sprints", href = "/cycles/lunar-sprints.html", match = "cycles/" },
   { label = "About", href = "/about.html", match = "about" },
 ]
 
