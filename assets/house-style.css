@@ -5,7 +5,7 @@
  * njjc house style. Started from the Planetary Dharma Study site
  * (~/Documents/dev/PlanetaryDharma/app/src/app.css); refine here over time.
  *
- * Two grounds: "night" (warm charcoal, default) and "paper" (warm parchment).
+ * Two grounds: "night" (black) and "paper" (warm parchment).
  * The interface is monochrome; colour comes from a small set of mineral
  * pigments and is used only to mean something.
  * Type: Cormorant for prose and titles (the human voice); a quiet system
@@ -30,6 +30,8 @@
 	--lotus: #d58a9c;
 	--orchid: #9d8fc0;
 	--ash: #8d877c;
+	/* the Open Wisdom Substack's purple: wordmark hover and focus rings */
+	--violet: #7c3aed;
 
 	/* meaning */
 	--ok: var(--malachite);
@@ -43,16 +45,16 @@
 
 :root,
 [data-ground='night'] {
-	--bg: #2f2e2c;
-	--bg-deep: #1d1c1b;
-	--surface: #383735;
-	--raise: #42403d;
+	--bg: #000000;
+	--bg-deep: #000000;
+	--surface: #121110;
+	--raise: #1c1b19;
 	--fg: #f3efe7;
 	--soft: #d6d0c5;
-	--muted: #a39d92;
-	--line: #4b4945;
-	--accent: var(--gold);
-	--mark: rgba(207, 169, 88, 0.28);
+	--muted: #9b958a;
+	--line: #2e2c29;
+	--accent: var(--violet);
+	--mark: rgba(124, 58, 237, 0.35);
 	color-scheme: dark;
 }
 
@@ -65,8 +67,8 @@
 	--soft: #453f38;
 	--muted: #7d7467;
 	--line: #d9cfbc;
-	--accent: #8a6417;
-	--mark: rgba(161, 122, 34, 0.22);
+	--accent: var(--violet);
+	--mark: rgba(124, 58, 237, 0.2);
 	/* pigments darkened to read on paper */
 	--vermilion: #b9461f;
 	--malachite: #3f7d62;
@@ -88,8 +90,8 @@
 		--soft: #453f38;
 		--muted: #7d7467;
 		--line: #d9cfbc;
-		--accent: #8a6417;
-		--mark: rgba(161, 122, 34, 0.22);
+		--accent: var(--violet);
+		--mark: rgba(124, 58, 237, 0.2);
 		--vermilion: #b9461f;
 		--malachite: #3f7d62;
 		--azurite: #2f6695;
@@ -126,8 +128,9 @@ a {
 	color: inherit;
 	text-decoration: none;
 }
+/* hover brightens to the text colour; violet is kept for the wordmark */
 a:hover {
-	color: var(--accent);
+	color: var(--fg);
 }
 p {
 	margin: 0 0 0.9em;

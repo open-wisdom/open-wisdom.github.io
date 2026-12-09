@@ -20,9 +20,6 @@ nav = [
   { label = "About", href = "/about.html", match = "about" },
 ]
 
-[sections.""]
-label = "Open Wisdom"
-
 [sections.ground]
 label = "Ground"
 blurb = "How we are together."

@@ -34,6 +34,10 @@
 	font: 400 1.05rem/1 'Josefin Sans Variable', var(--sans);
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
+	transition: color 0.2s;
+}
+.wordmark:hover {
+	color: var(--violet);
 }
 .site-head nav {
 	display: flex;
@@ -56,8 +60,8 @@ main.page {
 	padding-top: 3.5rem;
 	padding-bottom: 2rem;
 }
-.home h1 {
-	font-size: clamp(2.8rem, 8vw, 4.6rem);
+.eyebrow + .prose {
+	margin-top: 1rem;
 }
 
 .prose > * + * {
@@ -77,7 +81,7 @@ main.page {
 	transition: color 0.2s, text-decoration-color 0.2s;
 }
 .prose a:hover {
-	text-decoration-color: var(--accent);
+	text-decoration-color: var(--fg);
 }
 .prose h2 {
 	margin-top: 3.2rem;
@@ -111,21 +115,24 @@ main.page {
 .prose ul.terms {
 	list-style: none;
 	padding: 0;
-	display: grid;
-	gap: 1.1rem;
 }
 .prose ul.terms li + li {
-	margin-top: 0;
-}
-.prose ul.terms strong {
-	display: block;
-	font-weight: 400;
-	font-style: italic;
-	font-size: 1.4rem;
-	line-height: 1.2;
+	margin-top: 0.55em;
 }
 .prose ul.terms li {
 	color: var(--soft);
+}
+.prose ul.terms strong {
+	font-weight: 500;
+	font-style: italic;
+	color: var(--fg);
+}
+.prose ul.terms ul {
+	margin-top: 0.4em;
+}
+.sep {
+	margin: 0 0.5em;
+	color: var(--muted);
 }
 .prose blockquote {
 	margin: 1.6rem 0;

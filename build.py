@@ -16,6 +16,7 @@ import tomllib
 from pathlib import Path
 
 from markdown_it import MarkdownIt
+from markdown_it.token import Token
 from PIL import Image
 
 HERE = Path(__file__).parent
@@ -103,22 +104,32 @@ class Page:
 
     @staticmethod
     def mark_terms(tokens, start):
-        """A list whose items all open with bold reads as terms: `**Sacred**: ...`."""
+        """A list whose items all read `**Term**: description` (or `[Term](link): ...`)
+        shows each as term · description on one line."""
         level, items, i = tokens[start].level, [], start + 1
         while tokens[i].type != "bullet_list_close" or tokens[i].level != level:
             if tokens[i].type == "inline" and tokens[i].level == level + 3:
                 items.append(tokens[i])
             i += 1
-        def opens_bold(t):
-            first = next((c for c in t.children or [] if not (c.type == "text" and not c.content)), None)
-            return first is not None and first.type == "strong_open"
 
-        if items and all(opens_bold(t) for t in items):
+        def colon_after_term(t):
+            kids = [c for c in t.children or [] if not (c.type == "text" and not c.content)]
+            if not kids or kids[0].type not in ("strong_open", "link_open"):
+                return None
+            close = kids[0].type.replace("_open", "_close")
+            end = next((j for j, c in enumerate(kids) if c.type == close), None)
+            if end is None or end + 1 >= len(kids) or kids[end + 1].type != "text":
+                return None
+            return kids[end + 1] if kids[end + 1].content.startswith(":") else None
+
+        found = [colon_after_term(t) for t in items]
+        if items and all(found):
             tokens[start].attrSet("class", "terms")
-            for t in items:
-                after = next((j for j, c in enumerate(t.children) if c.type == "strong_close"), None)
-                if after is not None and after + 1 < len(t.children) and t.children[after + 1].type == "text":
-                    t.children[after + 1].content = re.sub(r"^:\s*", "", t.children[after + 1].content)
+            for text_token, t in zip(found, items):
+                text_token.content = re.sub(r"^:\s*", "", text_token.content)
+                sep = Token("html_inline", "", 0)
+                sep.content = '<span class="sep">·</span>'
+                t.children.insert(t.children.index(text_token), sep)
 
 
 def nav_html(current):
@@ -130,8 +141,13 @@ def nav_html(current):
 
 
 def render(out_dir, out, *, title, eyebrow, body, description, source, kind="", phase):
-    title_text = plain(title)
-    page_title = SITE["title"] if title_text == SITE["title"] else f'{title_text} · {SITE["title"]}'
+    """The wordmark names the site, so pages never repeat it in eyebrow or title."""
+    page_title = f'{plain(title)} · {SITE["title"]}' if title else SITE["title"]
+    header = ""
+    if eyebrow:
+        header += f'<p class="eyebrow settle">{html.escape(eyebrow)}</p>\n'
+    if title:
+        header += f'<h1 class="settle d1">{title}</h1>'
     source_html = ""
     if source:
         source_html = f' <a class="link" href="{SITE["seeds_repo"]}/blob/main/{source}">{html.escape(SITE["source_link"])}</a>.'
@@ -140,8 +156,7 @@ def render(out_dir, out, *, title, eyebrow, body, description, source, kind="", 
         "description": html.escape(description[:200], quote=True),
         "site_title": html.escape(SITE["title"]),
         "nav": nav_html(out),
-        "eyebrow": html.escape(eyebrow),
-        "title": title,
+        "header": header,
         "kind": kind,
         "body": body,
         "phase": phase,
@@ -193,8 +208,8 @@ def main():
         home = p.src == "README.md"
         render(
             out_dir, p.out,
-            title=p.title or (html.escape(SITE["title"]) if home else html.escape(Path(p.src).stem.replace("-", " ").title())),
-            eyebrow=SITE["home_eyebrow"] if home else sec["label"],
+            title=None if home else p.title or html.escape(Path(p.src).stem.replace("-", " ").capitalize()),
+            eyebrow=SITE["home_eyebrow"] if home else sec.get("label"),
             body=p.body, description=p.summary, source=p.src,
             kind="home" if home else "", phase=phase,
         )
@@ -210,14 +225,14 @@ def main():
         )
         render(
             out_dir, f"{key}/index.html",
-            title=html.escape(sec["label"]), eyebrow=SITE["title"],
+            title=html.escape(sec["label"]), eyebrow=None,
             body=f'<p class="lede">{html.escape(sec.get("blurb", ""))}</p>\n<div class="cards">{cards}</div>',
             description=sec.get("blurb", ""), source=None, phase=phase,
         )
 
     render(
         out_dir, "404.html",
-        title=html.escape(SITE["not_found_title"]), eyebrow=SITE["title"],
+        title=html.escape(SITE["not_found_title"]), eyebrow=None,
         body=f'<p class="lede">{html.escape(SITE["not_found_text"])}</p><p><a href="/">{html.escape(SITE["not_found_link"])}</a></p>',
         description=SITE["not_found_text"], source=None, phase=phase,
     )
