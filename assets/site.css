@@ -24,6 +24,8 @@
 	max-width: 820px;
 	margin: 0 auto;
 	padding: 1.6rem 1.4rem 0;
+}
+.head-row {
 	display: flex;
 	justify-content: space-between;
 	align-items: baseline;
@@ -50,6 +52,14 @@
 	text-transform: uppercase;
 	color: var(--muted);
 	transition: color 0.2s;
+}
+@media (max-width: 480px) {
+	.site-head nav {
+		column-gap: 0.85rem;
+	}
+	.site-head nav a {
+		letter-spacing: 0.12em;
+	}
 }
 .site-head nav a:hover,
 .site-head nav a[aria-current] {

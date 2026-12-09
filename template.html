@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ground="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
 <title>{page_title}</title>
 <meta name="description" content="{description}">
 <meta property="og:title" content="{page_title}">
@@ -18,8 +18,10 @@
 </head>
 <body class="lamplight">
 <header class="site-head">
-  <a class="wordmark" href="/">{site_title}</a>
-  <nav>{nav}</nav>
+  <div class="measure head-row">
+    <a class="wordmark" href="/">{site_title}</a>
+    <nav>{nav}</nav>
+  </div>
 </header>
 <main class="page narrow">
   <article class="measure {kind}">
