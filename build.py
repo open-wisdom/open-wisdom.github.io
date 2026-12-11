@@ -42,34 +42,8 @@ def url_for(out):
     return "/" + (out[: -len("index.html")] if out.endswith("/index.html") else out)
 
 
-def strip_footer(text):
-    """Drop the trailing `---` + nav-links line; the site nav replaces it."""
-    lines = text.rstrip().split("\n")
-    if lines and lines[-1].startswith("[Home]"):
-        lines.pop()
-        while lines and not lines[-1].strip():
-            lines.pop()
-        if lines and lines[-1].strip() == "---":
-            lines.pop()
-    return "\n".join(lines) + "\n"
-
-
 def plain(inline_html):
     return html.unescape(re.sub(r"<[^>]+>", "", inline_html)).strip()
-
-
-def drop_sections(tokens, names):
-    """Leave out the sections whose heading is in names, up to the next heading at the same level or above."""
-    out, skip = [], None
-    for i, t in enumerate(tokens):
-        if t.type == "heading_open":
-            if skip and t.tag <= skip:
-                skip = None
-            if not skip and tokens[i + 1].content.strip() in names:
-                skip = t.tag
-        if not skip:
-            out.append(t)
-    return out
 
 
 class Page:
@@ -78,7 +52,7 @@ class Page:
         self.out = out_path(src)
         self.url = url_for(self.out)
         self.section = src.split("/")[0] if "/" in src else ""
-        tokens = drop_sections(md.parse(strip_footer((seeds / src).read_text())), SITE.get("hide", {}).get(src, []))
+        tokens = md.parse((seeds / src).read_text())
 
         self.title = None
         if tokens and tokens[0].type == "heading_open" and tokens[0].tag == "h1":

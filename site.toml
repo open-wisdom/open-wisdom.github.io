@@ -30,7 +30,3 @@ order = ["lunar-sprints"]
 [sections.sources]
 label = "Sources"
 order = ["commons", "open"]
-
-# Sections of a seeds file the site leaves out (the nav covers them).
-[hide]
-"README.md" = ["Explore"]
